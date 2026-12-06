@@ -93,14 +93,24 @@ jobs:
           print("Info.plist convertido para XML; MinimumOSVersion =", d.get("MinimumOSVersion"))
           EOF
           rm -f ShootingPlusV3-rebuild.ipa
-          cd Payload && zip -r -0 -X ../ShootingPlusV3-rebuild.ipa TestOne.app && cd ..
+          # Empacotar a partir do diretório pai, incluindo Payload no topo
+          # do zip (uma IPA válida PRECISA ter Payload/TestOne.app/...).
+          # NÃO entrar em Payload e zipar só TestOne.app — foi o bug da
+          # run #2: as entradas saíam como TestOne.app/... sem Payload/.
+          # Ordem controlada para o ESign (lição Última Zona v2.2):
+          # primeiro o Info.plist (XML, 3ª entrada), depois o resto.
+          zip -r -0 -X ShootingPlusV3-rebuild.ipa Payload/TestOne.app/Info.plist
+          zip -r -0 -X ShootingPlusV3-rebuild.ipa Payload -x "Payload/TestOne.app/Info.plist"
           ls -lh ShootingPlusV3-rebuild.ipa
+          echo "--- primeiras entradas do zip ---"
+          unzip -l ShootingPlusV3-rebuild.ipa | head -n 12
 
       - name: Verify artifact (obrigatório antes de entregar)
         run: |
           set -euo pipefail
           unzip -t ShootingPlusV3-rebuild.ipa | tail -2
-          unzip -l ShootingPlusV3-rebuild.ipa | grep -E "Payload/TestOne.app/(TestOne|Info.plist)$"
+          echo "--- entradas Payload (devem existir) ---"
+          unzip -l ShootingPlusV3-rebuild.ipa | grep -E "Payload/TestOne.app/(TestOne|Info.plist)$" || { echo "ERRO: Payload/TestOne.app/TestOne ou Info.plist ausente na IPA"; echo "--- primeiras 20 entradas ---"; unzip -l ShootingPlusV3-rebuild.ipa | head -n 20; exit 1; }
           test -n "$(unzip -l ShootingPlusV3-rebuild.ipa | grep 'Payload/TestOne.app/TestOne$')" || { echo "ERRO: binário ausente na IPA"; exit 1; }
           echo "SHA-256:"; shasum -a 256 ShootingPlusV3-rebuild.ipa
           echo "SIZE:"; stat -f%z ShootingPlusV3-rebuild.ipa
