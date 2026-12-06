@@ -26,6 +26,11 @@
 name: Build ShootingPlus V3 IPA
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "rebuild/**"
+      - ".github/workflows/build-ipa.yml"
   workflow_dispatch:
     inputs:
       configuration:
@@ -55,7 +60,7 @@ jobs:
           xcodebuild archive \
             -project rebuild/ShootingPlusV3.xcodeproj \
             -scheme TestOne \
-            -configuration "${{ inputs.configuration }}" \
+            -configuration "${{ inputs.configuration || 'Release' }}" \
             -archivePath build/TestOne.xcarchive \
             -destination "generic/platform=iOS" \
             CODE_SIGNING_ALLOWED=NO \
