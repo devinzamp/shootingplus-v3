@@ -267,8 +267,10 @@ final class InputBridge: NSObject {
             name: .GCMouseDidConnect, object: nil
         )
         // Teclados/mouses já conectados antes do launch.
-        for keyboard in GCKeyboard.coalescedKeyboards { attachKeyboard(keyboard) }
-        for mouse in GCMouse.mice { attachMouse(mouse) }
+        // GCKeyboard.coalesced é o teclado coalescido (opcional, singular);
+        // GCMouse.mice() é método de classe, não propriedade.
+        if let keyboard = GCKeyboard.coalesced { attachKeyboard(keyboard) }
+        for mouse in GCMouse.mice() { attachMouse(mouse) }
         logGameControllers()
     }
 
@@ -293,7 +295,7 @@ final class InputBridge: NSObject {
         mouse.mouseInput?.mouseMovedHandler = { [weak self] _, deltaX, deltaY in
             self?.handleGCMouseMove(deltaX: deltaX, deltaY: deltaY)
         }
-        mouse.mouseInput?.leftButton?.pressedChangedHandler = { [weak self] _, _, pressed in
+        mouse.mouseInput?.leftButton.pressedChangedHandler = { [weak self] _, _, pressed in
             self?.handleGCMouseButton(.left, pressed: pressed)
         }
         mouse.mouseInput?.rightButton?.pressedChangedHandler = { [weak self] _, _, pressed in
@@ -307,8 +309,9 @@ final class InputBridge: NSObject {
     private func logGameControllers() {
         // No iPhone, GCMouse.mice costuma voltar vazio (mouse via
         // AssistiveTouch); no iPad, lista os mouses. Logar, não assumir.
-        NSLog("[InputBridge] GCKeyboard.coalesced count=%d GCMouse.mice count=%d",
-              GCKeyboard.coalescedKeyboards.count, GCMouse.mice.count)
+        // print() em vez de NSLog variádico: CBCharacteristicProperties
+        // (OptionSet) não é CVarArg e quebrava a compilação (run #1).
+        print("[InputBridge] GCKeyboard.coalesced present=\(GCKeyboard.coalesced != nil) GCMouse.mice count=\(GCMouse.mice().count)")
     }
 
     // Ganchos para o key-mapping (KeyMapSettingVC): sobrescrever na ViewController.
@@ -355,8 +358,7 @@ extension InputBridge: CBCentralManagerDelegate {
         // Fallback, não substituição — ver §4 do cabeçalho.
         if isGeekDevice(peripheral: peripheral) {
             usingGeekFallback = true
-            NSLog("[InputBridge] Geek device %@ — discovering fallback service %@",
-                  peripheral.name ?? "?", InputBridge.geekServiceUUID)
+            print("[InputBridge] Geek device \(peripheral.name ?? "?") — discovering fallback service \(InputBridge.geekServiceUUID)")
             peripheral.discoverServices([CBUUID(string: InputBridge.geekServiceUUID)])
         } else {
             usingGeekFallback = false
@@ -404,8 +406,7 @@ extension InputBridge: CBPeripheralDelegate {
             // confirmado por decompilação — escolher por propriedades e
             // logar os UUIDs para validar no device (ver ANALISE_GEEK.md §7.4).
             for ch in characteristics {
-                NSLog("[InputBridge] Geek fallback characteristic %@ properties=%@",
-                      ch.uuid.uuidString, ch.properties)
+                print("[InputBridge] Geek fallback characteristic \(ch.uuid.uuidString) properties=\(ch.properties)")
                 if ch.properties.contains(.write) || ch.properties.contains(.writeWithoutResponse) {
                     writeCharacteristic = ch
                 }
@@ -436,6 +437,6 @@ extension InputBridge: CBPeripheralDelegate {
 
     func peripheral(_ peripheral: CBPeripheral, didWriteValueFor characteristic: CBCharacteristic, error: Error?) {
         // O original confirma escrita via blockOnDidWriteValueForCharacteristic.
-        if let error { NSLog("[InputBridge] write error: %@", error.localizedDescription) }
+        if let error { print("[InputBridge] write error: \(error.localizedDescription)") }
     }
 }

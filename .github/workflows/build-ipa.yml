@@ -50,7 +50,17 @@ jobs:
       - name: Select Xcode 27
         run: |
           ls /Applications | grep -i xcode
-          sudo xcode-select -s /Applications/Xcode_27.app/Contents/Developer || sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+          # O runner não tem /Applications/Xcode_27.app (run #1 caiu para
+          # o Xcode 26.6). Procurar o 27.x real (ex: Xcode_27.0.app),
+          # depois o Xcode 2x mais recente, depois Xcode.app.
+          XCODE_APP=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -n 1)
+          if [ -z "$XCODE_APP" ]; then
+            echo "Xcode 27.x não encontrado; usando o Xcode mais recente disponível"
+            XCODE_APP=$(ls -d /Applications/Xcode_2*.app 2>/dev/null | sort -V | tail -n 1)
+          fi
+          if [ -z "$XCODE_APP" ]; then XCODE_APP="/Applications/Xcode.app"; fi
+          echo "Selecionando $XCODE_APP"
+          sudo xcode-select -s "$XCODE_APP/Contents/Developer"
           xcodebuild -version
           xcodebuild -showsdks | grep -i iphoneos
 

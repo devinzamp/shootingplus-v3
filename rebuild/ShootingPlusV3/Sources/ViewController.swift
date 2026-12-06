@@ -25,6 +25,7 @@
 // scan/connect BLE via InputBridge, menus. Os métodos de rede apontam
 // para os MESMOS endpoints do original (ver Networking.swift).
 
+import CoreBluetooth
 import GameController
 import UIKit
 
