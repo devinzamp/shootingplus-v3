@@ -29,6 +29,17 @@ import CoreBluetooth
 import GameController
 import UIKit
 
+// TELA BRANCA (run #3, 2026-12-05): a classe DEVE ter o nome ObjC
+// "ViewController". O Main.storyboardc original referencia a classe pelo
+// nome puro "ViewController" (UIClassName/UIOriginalClassName no nib
+// UIViewController-BYZ-38-t0r.nib, sem módulo — classe ObjC do original).
+// Sem @objc(ViewController), a classe Swift chama-se no runtime
+// "TestOne.ViewController", NSClassFromString("ViewController") retorna
+// nil e o UIKit instancia um UIViewController genérico no lugar: a view
+// do nib (UIView branca 1,1,1 + UILabel) sem nenhum código — tela branca
+// para sempre, sem crash. Com @objc(ViewController) o nib encontra a
+// classe e viewDidLoad roda.
+@objc(ViewController)
 class ViewController: UIViewController {
 
     // MARK: - Estado (mesmos nomes de ivar do original)
@@ -51,6 +62,10 @@ class ViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        // TELA BRANCA: a view do nib é branca (NSRGB 1,1,1). Sem cor de
+        // fundo e sem layout, a tela fica branca mesmo com viewDidLoad
+        // rodando — stateLabel/connectButton tinham frame zero.
+        view.backgroundColor = .systemBackground
         inputBridge.delegate = self
         inputBridge.onGCKey = { [weak self] keyCode, pressed in
             self?.handleGCKey(keyCode: keyCode, pressed: pressed)
@@ -151,33 +166,63 @@ class ViewController: UIViewController {
     // MARK: - Telas (nomes iguais aos do original)
 
     /// initView (0x100064c90) — collection view de presets de jogos.
+    /// TELA BRANCA: antes o collectionView tinha frame = view.bounds mas
+    /// sem itemSize e sem constraints; com dataSource vazio a tela era só
+    /// um fundo branco. Agora tem layout com itemSize e constraints para
+    /// a área entre o header e a barra inferior.
     private func initView() {
         let layout = UICollectionViewFlowLayout()
         layout.minimumLineSpacing = 8
         layout.minimumInteritemSpacing = 8
-        collectionView = UICollectionView(frame: view.bounds, collectionViewLayout: layout)
+        layout.itemSize = CGSize(width: 120, height: 120)
+        collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
         collectionView.backgroundColor = .systemBackground
         collectionView.dataSource = self
         collectionView.delegate = self
         collectionView.register(GameListCell.self, forCellWithReuseIdentifier: "GameListCell")
+        collectionView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(collectionView)
+        NSLayoutConstraint.activate([
+            collectionView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 56),
+            collectionView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 8),
+            collectionView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -8),
+            collectionView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -64),
+        ])
     }
 
     /// createV3Views (0x100053c20) — header V3 + estado da conexão.
+    /// TELA BRANCA: antes o label era criado com frame zero e sem
+    /// constraints — invisível. Agora tem constraints no topo.
     private func createV3Views() {
         stateLabel = UILabel()
         stateLabel?.text = NSLocalizedString("设备未连接", comment: "device not connected")
         // Texto original: "设备未连接" (Localizable.strings, en: "Device not connected").
         stateLabel?.textAlignment = .center
+        stateLabel?.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(stateLabel!)
+        NSLayoutConstraint.activate([
+            stateLabel!.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 12),
+            stateLabel!.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
+            stateLabel!.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
+            stateLabel!.heightAnchor.constraint(equalToConstant: 28),
+        ])
     }
 
     /// createBottomView (0x10005946c) — barra inferior (conectar / ajuda / update).
+    /// TELA BRANCA: antes o botão era criado com frame zero e sem
+    /// constraints — invisível e intocável. Agora tem constraints na base.
     private func createBottomView() {
         let connectButton = UIButton(type: .system)
         connectButton.setTitle(NSLocalizedString("Connect", comment: ""), for: .normal)
         connectButton.addTarget(self, action: #selector(gotoBLEAction), for: .touchUpInside)
+        connectButton.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(connectButton)
+        NSLayoutConstraint.activate([
+            connectButton.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -12),
+            connectButton.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            connectButton.heightAnchor.constraint(equalToConstant: 44),
+            connectButton.widthAnchor.constraint(greaterThanOrEqualToConstant: 200),
+        ])
     }
 
     // MARK: - BLE (gotoBLEAction 0x10007b0cc / connectV3: 0x100097e88)
