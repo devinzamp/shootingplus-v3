@@ -1,0 +1,91 @@
+# Build ShootingPlus V3 IPA — ORIGINAL + Geek support (repack, sem archive)
+#
+# ROTA ATUAL (pivot após a tela branca da run #4 do rebuild).
+# O rebuild reimplementado (runs #1-#4) foi abandonado: a UI recriada em
+# Swift não carregava o nib original e o app ficava em tela branca.
+# Esta rota pega a IPA ORIGINAL intacta e aplica APENAS o suporte do Geek:
+#   Patch 1 (só plist): UIApplicationSupportsIndirectInputEvents = true
+#   (a chave que o GeekGamer tem e o Shooting original não tinha).
+# Todo o resto do .app fica byte-idêntico: binário, Assets.car,
+# storyboards, nibs, MinOS 11.0 — a UI original volta a carregar.
+#
+# O que o workflow faz:
+#   1. Baixa a IPA original da release Zamp007/ios-re-agent v1.0
+#      e verifica o SHA-256 (492b0cd3...).
+#   2. Roda original-patch/repack.py: adiciona a chave ao Info.plist
+#      (XML) e re-zipa com Payload/TestOne.app/ no topo e o Info.plist
+#      como 3a entrada (lição ESign 302 — Última Zona v2.2).
+#   3. Verifica o artefato antes de publicar: zip válido,
+#      Payload/TestOne.app/TestOne e Info.plist presentes, chave
+#      IndirectInputEvents=true no plist gerado, SHA-256 + SIZE no log.
+#   4. Upload do artefato Shotingv3-original-geek-ipa.
+# A IPA sai sem assinatura — assinar depois com ESign / Feather / GBox
+# (no ESign, deixar "remover mobileprovision" marcado).
+#
+# Patch 2 (dylib helper com UIPointerInteraction / UIPress / GCKeyboard)
+# NÃO está neste workflow: não há como compilar/injetar uma dylib arm64
+# iOS com segurança na VM Linux, e injetar sem teste de device poderia
+# quebrar o app original. Ver original-patch/README.md: o teste de
+# device da Patch 1 decide se a camada 2 é necessária.
+#
+# Build verde != runtime OK. Smoke test em device (iPhone iOS 27 +
+# iPEGA Super Converter PG-9116 modo iOS + teclado/mouse USB) é
+# obrigatório: a UI original tem que aparecer (sem tela branca) e o
+# ponteiro/teclas têm que chegar.
+
+name: Build ShootingPlus V3 IPA (original + Geek)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "original-patch/**"
+      - ".github/workflows/build-ipa-original.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download original IPA
+        run: |
+          set -euo pipefail
+          curl -L -o Shotingv3.ipa https://github.com/Zamp007/ios-re-agent/releases/download/v1.0/Shotingv3.ipa
+          echo "SHA-256 original:"
+          shasum -a 256 Shotingv3.ipa
+          test "$(shasum -a 256 Shotingv3.ipa | awk '{print $1}')" = "492b0cd3dfd88bc3a74f09682d4dcf4c7fd38bf899d52018346b85c5c24b30cf"
+
+      - name: Repack original + Geek support (Patch 1, plist only)
+        run: |
+          set -euo pipefail
+          python3 original-patch/repack.py --input Shotingv3.ipa --output Shotingv3-original-geek.ipa --expected-sha256 492b0cd3dfd88bc3a74f09682d4dcf4c7fd38bf899d52018346b85c5c24b30cf
+          ls -lh Shotingv3-original-geek.ipa
+
+      - name: Verify artifact (obrigatório antes de entregar)
+        run: |
+          set -euo pipefail
+          unzip -t Shotingv3-original-geek.ipa | tail -2
+          unzip -l Shotingv3-original-geek.ipa | grep -E "Payload/TestOne.app/(TestOne|Info.plist)$" || { echo "ERRO: Payload/TestOne.app/TestOne ou Info.plist ausente na IPA"; exit 1; }
+          python3 - <<'EOF'
+          import plistlib, zipfile
+          z = zipfile.ZipFile("Shotingv3-original-geek.ipa")
+          names = z.namelist()
+          assert names[2] == "Payload/TestOne.app/Info.plist", names[:5]
+          d = plistlib.loads(z.read("Payload/TestOne.app/Info.plist"))
+          assert d.get("UIApplicationSupportsIndirectInputEvents") is True, d.get("UIApplicationSupportsIndirectInputEvents")
+          assert d.get("MinimumOSVersion") == "11.0", d.get("MinimumOSVersion")
+          assert len(d) == 45, len(d)
+          print("Info.plist OK: 45 chaves, IndirectInputEvents=True, MinOS=11.0, plist na 3a entrada")
+          EOF
+          echo "SHA-256:"; shasum -a 256 Shotingv3-original-geek.ipa
+          echo "SIZE:"; stat -f%z Shotingv3-original-geek.ipa
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Shotingv3-original-geek-ipa
+          path: Shotingv3-original-geek.ipa
+          if-no-files-found: error

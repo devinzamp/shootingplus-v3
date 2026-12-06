@@ -1,4 +1,13 @@
-# ShootingPlus V3 — Rebuild (iOS 27 + mouse/teclado + iPEGA Super Converter)
+# ShootingPlus V3 — ORIGINAL patchado + suporte do Geek (rota atual)
+
+> **PIVOT (run #4): o rebuild em `rebuild/` foi abandonado** — a UI
+> recriada em Swift ficava em tela branca no device. A rota atual é
+> `original-patch/`: a IPA original intacta + só o suporte do Geek
+> (`UIApplicationSupportsIndirectInputEvents=true` no Info.plist).
+> Build: workflow `build-ipa-original.yml` → artefato
+> `Shotingv3-original-geek-ipa`. Detalhes em `original-patch/README.md`.
+
+# ShootingPlus V3 — Rebuild (iOS 27 + mouse/teclado + iPEGA Super Converter) — histórico
 
 Rebuild do app **ShootingPlus V3** (bundle `com.soft.TestOne`, versão
 3.1.389) a partir da análise REA da IPA original `Shotingv3.ipa`.
