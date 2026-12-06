@@ -1,0 +1,98 @@
+# Build ShootingPlus V3 (rebuild) — Xcode 27 / iOS 27 SDK
+#
+# Rota de build (mesmo padrão usado em Última Zona / Nave Suspeita):
+# o runner do GitHub Actions tem o Xcode; esta VM Linux não tem.
+# Disparo manual: Actions > Build ShootingPlus V3 IPA > Run workflow.
+#
+# O que o workflow faz:
+#   1. Checkout do repo (o projeto ShootingPlusV3.xcodeproj + Sources +
+#      Resources-original vivem no repo — NÃO subir a IPA original nem o
+#      binário TestOne descompactado; só o source do rebuild + assets).
+#   2. Seleciona o Xcode 27 (iOS 27 SDK, build 27A266a).
+#   3. xcodebuild archive SEM assinatura (CODE_SIGNING_ALLOWED=NO).
+#      A IPA sai sem assinatura, como as entregas anteriores — assinar
+#      depois com ESign / Feather / GBox.
+#   4. Empacota Payload/TestOne.app em IPA (zip STORE, Info.plist XML
+#      no início do zip — lição da v2.2 do Última Zona contra o erro 302).
+#   5. Verifica o artefato antes de publicar (skill
+#      github_actions_build_verification): zip válido, Payload/*.app
+#      presente, binário presente, tamanho + SHA-256 no log.
+#
+# ATENÇÃO — o que este build NÃO prova: que o app conecta no PG-9116
+# de verdade. Build verde != runtime OK. O smoke test em device
+# (iPhone com iOS 27 + iPEGA Super Converter PG-9116 + teclado/mouse USB)
+# é obrigatório antes de considerar a entrega pronta.
+
+name: Build ShootingPlus V3 IPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      configuration:
+        description: "Build configuration"
+        required: true
+        default: "Release"
+        type: choice
+        options: [Release, Debug]
+
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select Xcode 27
+        run: |
+          ls /Applications | grep -i xcode
+          sudo xcode-select -s /Applications/Xcode_27.app/Contents/Developer || sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+          xcodebuild -version
+          xcodebuild -showsdks | grep -i iphoneos
+
+      - name: Archive (unsigned)
+        run: |
+          set -euo pipefail
+          xcodebuild archive \
+            -project rebuild/ShootingPlusV3.xcodeproj \
+            -scheme TestOne \
+            -configuration "${{ inputs.configuration }}" \
+            -archivePath build/TestOne.xcarchive \
+            -destination "generic/platform=iOS" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO
+
+      - name: Package unsigned IPA
+        run: |
+          set -euo pipefail
+          APP="build/TestOne.xcarchive/Products/Applications/TestOne.app"
+          test -x "$APP/TestOne" || { echo "ERRO: binário ausente em $APP"; ls -la "$APP"; exit 1; }
+          rm -rf Payload && mkdir Payload
+          cp -R "$APP" Payload/
+          # Info.plist em XML no início do zip (lição ESign 302 — Última Zona v2.2)
+          python3 - <<'EOF'
+          import plistlib
+          p = "Payload/TestOne.app/Info.plist"
+          d = plistlib.load(open(p, "rb"))
+          plistlib.dump(d, open(p, "wb"), fmt=plistlib.FMT_XML, sort_keys=True)
+          print("Info.plist convertido para XML; MinimumOSVersion =", d.get("MinimumOSVersion"))
+          EOF
+          rm -f ShootingPlusV3-rebuild.ipa
+          cd Payload && zip -r -0 -X ../ShootingPlusV3-rebuild.ipa TestOne.app && cd ..
+          ls -lh ShootingPlusV3-rebuild.ipa
+
+      - name: Verify artifact (obrigatório antes de entregar)
+        run: |
+          set -euo pipefail
+          unzip -t ShootingPlusV3-rebuild.ipa | tail -2
+          unzip -l ShootingPlusV3-rebuild.ipa | grep -E "Payload/TestOne.app/(TestOne|Info.plist)$"
+          test -n "$(unzip -l ShootingPlusV3-rebuild.ipa | grep 'Payload/TestOne.app/TestOne$')" || { echo "ERRO: binário ausente na IPA"; exit 1; }
+          echo "SHA-256:"; shasum -a 256 ShootingPlusV3-rebuild.ipa
+          echo "SIZE:"; stat -f%z ShootingPlusV3-rebuild.ipa
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: ShootingPlusV3-rebuild-ipa
+          path: ShootingPlusV3-rebuild.ipa
+          if-no-files-found: error

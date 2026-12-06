@@ -1,0 +1,9 @@
+# Build outputs — never commit IPAs or archives
+*.ipa
+*.xcarchive
+build/
+DerivedData/
+*.xcuserstate
+*.xcworkspace/xcuserdata/
+ShootingPlusV3-rebuild.ipa
+Payload/

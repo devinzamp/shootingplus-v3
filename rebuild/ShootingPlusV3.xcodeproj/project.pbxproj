@@ -1,0 +1,274 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		FD005CE3A4FE2D89648A6F50 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAA1F2966D6055594206CF85 /* AppDelegate.swift */; };
+		98D3D9F4C515E8AC15F6A5AB /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B9FE7EC8A7C914217FE3C59 /* SceneDelegate.swift */; };
+		F57D433EA3E200C3D99FD67A /* InputBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBA64A05C28524E3B34CCBD4 /* InputBridge.swift */; };
+		BA1B9729E6B238D26B362066 /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DEDB4D789A3684673A24F64 /* ViewController.swift */; };
+		4CCC0345D34A7B0CE8F5D812 /* Networking.swift in Sources */ = {isa = PBXBuildFile; fileRef = A260F8F6479CB6A6A0F5822E /* Networking.swift */; };
+		C1DF997757D2DE59E5AE4554 /* SettingsViewControllers.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8B73793CABE35667C84A2FB /* SettingsViewControllers.swift */; };
+		018D4B154A2F8A003AEF46B9 /* DFU.swift in Sources */ = {isa = PBXBuildFile; fileRef = F14160090C8A06430175FEB2 /* DFU.swift */; };
+		7E4E639954F96C7182A658F3 /* GameController.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 37D77CB09F27005499B347D7 /* GameController.framework */; };
+		0DEDB3D7332DF321585CEE4F /* CoreBluetooth.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E3BEE2C8555C181F4D99AC91 /* CoreBluetooth.framework */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		FAA1F2966D6055594206CF85 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		4B9FE7EC8A7C914217FE3C59 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+		DBA64A05C28524E3B34CCBD4 /* InputBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InputBridge.swift; sourceTree = "<group>"; };
+		4DEDB4D789A3684673A24F64 /* ViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewController.swift; sourceTree = "<group>"; };
+		A260F8F6479CB6A6A0F5822E /* Networking.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Networking.swift; sourceTree = "<group>"; };
+		D8B73793CABE35667C84A2FB /* SettingsViewControllers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViewControllers.swift; sourceTree = "<group>"; };
+		F14160090C8A06430175FEB2 /* DFU.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DFU.swift; sourceTree = "<group>"; };
+		8873151C067A966D8A2B0623 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		6ACA8C96229670A0B1E85DE5 /* Resources-original */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Resources-original; sourceTree = "<group>"; };
+		5F1113C36864A4299A9DD120 /* TestOne.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TestOne.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		37D77CB09F27005499B347D7 /* GameController.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = GameController.framework; path = System/Library/Frameworks/GameController.framework; sourceTree = SDKROOT; };
+		E3BEE2C8555C181F4D99AC91 /* CoreBluetooth.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreBluetooth.framework; path = System/Library/Frameworks/CoreBluetooth.framework; sourceTree = SDKROOT; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		990EC40CD4283E5380995E5F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7E4E639954F96C7182A658F3 /* GameController.framework in Frameworks */,
+				0DEDB3D7332DF321585CEE4F /* CoreBluetooth.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		0035FE99EA2940F7FA633A58 = {
+			isa = PBXGroup;
+			children = (
+				5652941471EEF5B25819CDC3 /* ShootingPlusV3 */,
+				0A3E27B8CA818264D75C8D81 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		0A3E27B8CA818264D75C8D81 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				5F1113C36864A4299A9DD120 /* TestOne.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		5652941471EEF5B25819CDC3 /* ShootingPlusV3 */ = {
+			isa = PBXGroup;
+			children = (
+				F207202A1D2074267BE11E57 /* Sources */,
+				8873151C067A966D8A2B0623 /* Info.plist */,
+				6ACA8C96229670A0B1E85DE5 /* Resources-original */,
+			);
+			path = ShootingPlusV3;
+			sourceTree = "<group>";
+		};
+		F207202A1D2074267BE11E57 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				FAA1F2966D6055594206CF85 /* AppDelegate.swift */, 4B9FE7EC8A7C914217FE3C59 /* SceneDelegate.swift */, DBA64A05C28524E3B34CCBD4 /* InputBridge.swift */, 4DEDB4D789A3684673A24F64 /* ViewController.swift */, A260F8F6479CB6A6A0F5822E /* Networking.swift */, D8B73793CABE35667C84A2FB /* SettingsViewControllers.swift */, F14160090C8A06430175FEB2 /* DFU.swift */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		34A04005BCAF206EEC990BD9 /* TestOne */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CAF4B5A3C4588EC89ED7374B /* Build configuration list for PBXNativeTarget "TestOne" */;
+			buildPhases = (
+				25C0F6508062A578DA9C6120 /* Sources */,
+				990EC40CD4283E5380995E5F /* Frameworks */,
+				4F0E9CC917A96D222D322AB3 /* Resources */,
+				3AED58601E586EF0BD63C769 /* Copy Original Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = TestOne;
+			productName = TestOne;
+			productReference = 5F1113C36864A4299A9DD120 /* TestOne.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		244210E48437B6556980A702 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					34A04005BCAF206EEC990BD9 = {
+						CreatedOnToolsVersion = 27.0;
+					};
+				};
+			};
+			buildConfigurationList = 7AA1D76633D702F6C0669EC9 /* Build configuration list for PBXProject "ShootingPlusV3" */;
+			compatibilityVersion = "Xcode 16.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 0035FE99EA2940F7FA633A58;
+			productRefGroup = 0A3E27B8CA818264D75C8D81 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				34A04005BCAF206EEC990BD9 /* TestOne */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		4F0E9CC917A96D222D322AB3 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		25C0F6508062A578DA9C6120 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FD005CE3A4FE2D89648A6F50 /* AppDelegate.swift in Sources */,
+			98D3D9F4C515E8AC15F6A5AB /* SceneDelegate.swift in Sources */,
+			F57D433EA3E200C3D99FD67A /* InputBridge.swift in Sources */,
+			BA1B9729E6B238D26B362066 /* ViewController.swift in Sources */,
+			4CCC0345D34A7B0CE8F5D812 /* Networking.swift in Sources */,
+			C1DF997757D2DE59E5AE4554 /* SettingsViewControllers.swift in Sources */,
+			018D4B154A2F8A003AEF46B9 /* DFU.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		3AED58601E586EF0BD63C769 /* Copy Original Resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "Copy Original Resources";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "cp -R \"$SRCROOT/ShootingPlusV3/Resources-original/\" \"$TARGET_BUILD_DIR/$PRODUCT_NAME.app/\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		89E5F9FF8D90D932340460EA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CURRENT_PROJECT_VERSION = 1.0;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				MARKETING_VERSION = 3.1.389;
+				PRODUCT_BUNDLE_IDENTIFIER = com.soft.TestOne;
+				PRODUCT_NAME = TestOne;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		ACE192CACC3A40C1A6FC3430 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CURRENT_PROJECT_VERSION = 1.0;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				MARKETING_VERSION = 3.1.389;
+				PRODUCT_BUNDLE_IDENTIFIER = com.soft.TestOne;
+				PRODUCT_NAME = TestOne;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		9F9078B0E4D1DDE2A7616757 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = ShootingPlusV3/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.soft.TestOne;
+				PRODUCT_NAME = TestOne;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		B6499AF341E635D24D91551F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = ShootingPlusV3/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.soft.TestOne;
+				PRODUCT_NAME = TestOne;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		7AA1D76633D702F6C0669EC9 /* Build configuration list for PBXProject "ShootingPlusV3" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				89E5F9FF8D90D932340460EA /* Debug */,
+				ACE192CACC3A40C1A6FC3430 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		CAF4B5A3C4588EC89ED7374B /* Build configuration list for PBXNativeTarget "TestOne" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9F9078B0E4D1DDE2A7616757 /* Debug */,
+				B6499AF341E635D24D91551F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 244210E48437B6556980A702 /* Project object */;
+}
